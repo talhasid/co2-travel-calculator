@@ -1,0 +1,57 @@
+<project name="co2-travel-calculator" default="ci" basedir=".">
+    <property name="src.main.dir" value="src/main/java"/>
+    <property name="src.test.dir" value="src/test/java"/>
+    <property name="build.main.dir" value="build/classes"/>
+    <property name="build.test.dir" value="build/test-classes"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="reports.dir" value="reports"/>
+
+    <path id="classpath.main">
+        <fileset dir="${lib.dir}" includes="**/*.jar"/>
+    </path>
+
+    <path id="classpath.test">
+        <path refid="classpath.main"/>
+        <pathelement location="${build.main.dir}"/>
+    </path>
+
+    <target name="clean">
+        <delete dir="build"/>
+        <delete dir="${reports.dir}"/>
+    </target>
+
+    <target name="compile">
+        <mkdir dir="${build.main.dir}"/>
+        <mkdir dir="${build.test.dir}"/>
+        <javac srcdir="${src.main.dir}" destdir="${build.main.dir}" includeantruntime="false">
+            <classpath refid="classpath.main"/>
+        </javac>
+        <javac srcdir="${src.test.dir}" destdir="${build.test.dir}" includeantruntime="false">
+            <classpath refid="classpath.test"/>
+        </javac>
+    </target>
+
+    <target name="test" depends="compile">
+        <mkdir dir="${reports.dir}/junit"/>
+        <junitlauncher haltOnFailure="true">
+            <classpath refid="classpath.test"/>
+            <classpath location="${build.test.dir}"/>
+            <testclasses outputdir="${reports.dir}/junit">
+                <fileset dir="${build.test.dir}">
+                    <include name="**/*Test.class"/>
+                </fileset>
+                <listener type="legacy-xml" sendSysOut="true"/>
+                <listener type="legacy-brief" sendSysOut="true"/>
+            </testclasses>
+        </junitlauncher>
+    </target>
+
+    <target name="metrics">
+        <mkdir dir="${reports.dir}/scc"/>
+        <exec executable="scc" output="${reports.dir}/scc/metrics.txt" failonerror="true">
+            <arg value="src"/>
+        </exec>
+    </target>
+
+    <target name="ci" depends="compile,metrics"/>
+</project>
