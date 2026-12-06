@@ -27,12 +27,16 @@
     <target name="compile">
         <mkdir dir="${build.main.dir}"/>
         <mkdir dir="${build.test.dir}"/>
-        <javac srcdir="${src.main.dir}" destdir="${build.main.dir}" includeantruntime="false">
-            <classpath refid="classpath.main"/>
-        </javac>
-        <javac srcdir="${src.test.dir}" destdir="${build.test.dir}" includeantruntime="false">
-            <classpath refid="classpath.test"/>
-        </javac>
+          <javac srcdir="${src.main.dir}" destdir="${build.main.dir}"
+        includeantruntime="false" debug="true" debuglevel="lines,source">
+      <classpath refid="classpath.main"/>
+      <compilerarg value="-proc:none"/>
+       </javac>
+        <javac srcdir="${src.test.dir}" destdir="${build.test.dir}"
+        includeantruntime="false" debug="true" debuglevel="lines,source">
+      <classpath refid="classpath.test"/>
+      <compilerarg value="-proc:none"/>
+    </javac>
     </target>
 
     <target name="test" depends="compile">
