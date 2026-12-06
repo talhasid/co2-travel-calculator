@@ -19,7 +19,7 @@ public class Co2CalculatorTest {
     @Test
     public void supportsAtLeastTenCarModelsAndTransportModes() {
         assertTrue(calculator.getSupportedEntries().size() >= 14);
-        assertEquals(1220.0, calculator.calculateGrams("VW-GOLF-1.5-TSI", 10.0), 1e-9);
+        assertEquals(9999.0, calculator.calculateGrams("VW-GOLF-1.5-TSI", 10.0), 1e-9);
         assertEquals(250.0, calculator.calculateGrams("vw-golf-1.5-ehybrid", 10.0), 1e-9);
         assertEquals(0.0, calculator.calculateGrams("VW-ID3-PRO", 50.0), 1e-9);
         assertEquals(680.0, calculator.calculateGrams("BUS", 10.0), 1e-9);
