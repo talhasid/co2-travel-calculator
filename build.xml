@@ -5,6 +5,8 @@
     <property name="build.test.dir" value="build/test-classes"/>
     <property name="lib.dir" value="lib"/>
     <property name="reports.dir" value="reports"/>
+    <property name="spotbugs.home" value="${basedir}"/>
+
 
     <path id="classpath.main">
         <fileset dir="${lib.dir}" includes="**/*.jar"/>
@@ -14,6 +16,8 @@
         <path refid="classpath.main"/>
         <pathelement location="${build.main.dir}"/>
     </path>
+
+    <taskdef resource="edu/umd/cs/findbugs/anttask/tasks.properties" classpath="${lib.dir}/spotbugs-ant.jar"/>
 
     <target name="clean">
         <delete dir="build"/>
@@ -46,6 +50,34 @@
         </junitlauncher>
     </target>
 
+   <target name="spotbugs" depends="compile">
+      <mkdir dir="${reports.dir}/spotbugs"/>
+      <spotbugs home="${spotbugs.home}" output="xml:withMessages" outputFile="${reports.dir}/spotbugs/spotbugs.xml">
+          <auxClasspath refid="classpath.main"/>
+          <class location="${build.main.dir}"/>
+      </spotbugs>
+    </target>
+
+    <target name="pitest" depends="compile">
+    <mkdir dir="${reports.dir}/pitest"/>
+    <java classname="org.pitest.mutationtest.commandline.MutationCoverageReport" fork="true" failonerror="true">
+        <classpath>
+            <path refid="classpath.test"/>
+            <pathelement location="${build.test.dir}"/>
+        </classpath>
+        <arg value="--reportDir"/>
+        <arg value="${reports.dir}/pitest"/>
+        <arg value="--targetClasses"/>
+        <arg value="co2.*"/>
+        <arg value="--targetTests"/>
+        <arg value="co2.*Test"/>
+        <arg value="--sourceDirs"/>
+        <arg value="${src.main.dir}"/>
+        <arg value="--failWhenNoMutations"/>
+        <arg value="false"/>
+    </java>
+</target>
+
     <target name="metrics">
         <mkdir dir="${reports.dir}/scc"/>
         <exec executable="scc" output="${reports.dir}/scc/metrics.txt" failonerror="true">
@@ -53,5 +85,6 @@
         </exec>
     </target>
 
-    <target name="ci" depends="compile,metrics"/>
+    <target name="ci" depends="compile,test,spotbugs,pitest,metrics"/>
+
 </project>
